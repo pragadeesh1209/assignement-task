@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Task Manager</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: black;
+            color: white;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        .task {
+            margin: 5px 0;
+            padding: 5px;
+            background-color: #333;
+            color: white;
+        }
+
+        .done {
+            background-color: green;
+            text-decoration: line-through;
+            color: white;
+        }
+
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1> Task Manager</h1>
+<p id="welcome"></p>
+
+<input type="text" id="taskInput" placeholder="Enter your task">
+<button onclick="addTask()">Add Task</button>
+
+<h3>Tasks:</h3>
+<div id="taskList"></div>
+
+<p>Total: <span id="total">0</span>, Completed: <span id="completed">0</span></p>
+
+<script>
+    let tasks = [];
+
+    // Ask for user's name
+    let name = prompt("Enter your name:");
+    if (!name) name = "Guest";
+    document.getElementById("welcome").textContent = "Welcome, " + name + "!";
+
+    function updateCounters() {
+        document.getElementById("total").textContent = tasks.length;
+        let doneCount = tasks.filter(t => t.done).length;
+        document.getElementById("completed").textContent = doneCount;
+    }
+
+    function renderTasks() {
+        let list = document.getElementById("taskList");
+        list.innerHTML = "";
+        tasks.forEach((task, index) => {
+            let div = document.createElement("div");
+            div.className = "task" + (task.done ? " done" : "");
+            div.textContent = task.text;
+
+            // Button to mark done
+            let doneBtn = document.createElement("button");
+            doneBtn.textContent = task.done ? "Undo" : "Done";
+            doneBtn.onclick = function() {
+                task.done = !task.done;
+                renderTasks();
+                updateCounters();
+            };
+
+            // Button to delete
+            let delBtn = document.createElement("button");
+            delBtn.textContent = "Delete";
+            delBtn.onclick = function() {
+                tasks.splice(index, 1);
+                renderTasks();
+                updateCounters();
+            };
+
+            div.appendChild(doneBtn);
+            div.appendChild(delBtn);
+            list.appendChild(div);
+        });
+    }
+
+    function addTask() {
+        let input = document.getElementById("taskInput");
+        let text = input.value.trim();
+        if (text) {
+            tasks.push({text: text, done: false});
+            input.value = "";
+            renderTasks();
+            updateCounters();
+        }
+    }
+</script>
+
+</body>
+</html>
